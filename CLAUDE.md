@@ -1,6 +1,6 @@
 # mcp-servers
 
-Small MCP servers for the toolgate gateway, in Go. One module, one folder and one image per server. Read `docs/server-contract.md` before you change or add a server. It holds the rules every server follows.
+Small MCP servers for the toolgate gateway, in Go. One module, one folder and one image per server. `packaged/` holds images of other people's stdio servers, served over HTTP (see "Packaged servers" in `docs/server-contract.md`). Read `docs/server-contract.md` before you change or add a server. It holds the rules every server follows.
 
 ## Commands
 
@@ -11,6 +11,7 @@ The dev shell (`nix develop`, or direnv) provides every tool. Run these before y
 - `make golden`: rewrite the golden files after an intended change to a tool's name, description or schema. Review the diff.
 - `make test-live`: call the real upstream services. Run it when you change how a server talks to its upstream.
 - `make build` and `make images` (`SERVER=<name>` for one).
+- `make smoke`: build each packaged server's image and check that it answers MCP (needs Docker).
 
 ## Adding a server
 

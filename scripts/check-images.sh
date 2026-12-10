@@ -25,4 +25,15 @@ while IFS= read -r line; do
 	fi
 done < <(git grep -hE '^\s*(-\s*)?(image|defaultBaseImage):\s*\S' -- '*.yaml' '*.yml' ':!.github/**' || true)
 
+# Base images in Dockerfiles (packaged servers): the same rule.
+while IFS= read -r line; do
+	ref="$(awk '{for (i = 2; i <= NF; i++) if ($i !~ /^--/) { print $i; exit }}' <<<"$line")"
+
+	if [[ ! "$ref" =~ ^[a-z0-9.-]+\.[a-z]+(:[0-9]+)?/[^@]+:[^@]+@sha256:[0-9a-f]{64}$ ]]; then
+		echo "$line" >&2
+		echo "^ base image must be registry/name:tag@sha256:digest" >&2
+		status=1
+	fi
+done < <(git grep -hiE '^\s*FROM\s' -- '**/Dockerfile' || true)
+
 exit "$status"

@@ -1,6 +1,6 @@
 # mcp-servers
 
-Small [MCP](https://modelcontextprotocol.io) servers, written in Go and run behind the [toolgate](https://github.com/solidDoWant/toolgate) gateway. Each server is a folder under `servers/`, with its own version and its own image.
+Small [MCP](https://modelcontextprotocol.io) servers, written in Go and run behind the [toolgate](https://github.com/solidDoWant/toolgate) gateway. Each server is a folder under `servers/`, with its own version and its own image. A few servers that others publish only for stdio are packaged here as images too, under `packaged/`.
 
 | Server | What it does | Image |
 |---|---|---|
@@ -8,6 +8,12 @@ Small [MCP](https://modelcontextprotocol.io) servers, written in Go and run behi
 | [printables](servers/printables/README.md) | Search printables.com and get direct download links for model files | `ghcr.io/soliddowant/mcp-printables` |
 | [sendcutsend](servers/sendcutsend/README.md) | Upload flat parts to SendCutSend, price them, and build saved carts to check out in a browser | `ghcr.io/soliddowant/mcp-sendcutsend` |
 | [tekton](servers/tekton/README.md) | Read Tekton Pipelines CI runs, their failed steps and their logs, through the Kubernetes API | `ghcr.io/soliddowant/mcp-tekton` |
+
+Packaged upstream servers:
+
+| Server | What it does | Image |
+|---|---|---|
+| [ebay](packaged/ebay/README.md) | eBay's own MCP server: find and call eBay's public REST and GraphQL APIs, read-only | `ghcr.io/soliddowant/mcp-ebay` |
 
 ## Running a server
 
@@ -18,7 +24,7 @@ docker run --rm -p 8080:8080 ghcr.io/soliddowant/mcp-printables:<version>
 claude mcp add --transport http printables http://localhost:8080/mcp
 ```
 
-The servers keep no state, so you can run as many replicas as you like. Each server's README lists its settings.
+The servers in `servers/` keep no state, so you can run as many replicas as you like. Each server's README lists its settings, and says when it differs.
 
 ## Development
 

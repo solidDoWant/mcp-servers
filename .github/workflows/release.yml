@@ -31,12 +31,20 @@ jobs:
           echo "server=${TAG%%/v*}" >> "$GITHUB_OUTPUT"
           echo "version=${TAG##*/v}" >> "$GITHUB_OUTPUT"
       - name: Test
-        run: nix develop -c make test
+        env:
+          SERVER: ${{ steps.tag.outputs.server }}
+        run: |
+          nix develop -c make test
+          if [[ -d "packaged/$SERVER" ]]; then
+            nix develop -c make smoke SERVER="$SERVER"
+          fi
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$GHCR_TOKEN" | nix develop -c ko login ghcr.io --username "$GHCR_USER" --password-stdin
+        run: |
+          printf '%s' "$GHCR_TOKEN" | nix develop -c ko login ghcr.io --username "$GHCR_USER" --password-stdin
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
       - name: Push the image
         env:
           SERVER: ${{ steps.tag.outputs.server }}
@@ -50,10 +58,12 @@ jobs:
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
           ref="$(tail -n1 build-ref.txt)"
+          dir=servers
+          [[ -d "packaged/$SERVER" ]] && dir=packaged
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$TAG" "${prerelease[@]}" --verify-tag --latest=false \
             --title "$SERVER $VERSION" \
             --notes "Image: \`$ref\`
 
-          See [servers/$SERVER/CHANGELOG.md](https://github.com/${{ github.repository }}/blob/$TAG/servers/$SERVER/CHANGELOG.md) for what changed."
+          See [$dir/$SERVER/CHANGELOG.md](https://github.com/${{ github.repository }}/blob/$TAG/$dir/$SERVER/CHANGELOG.md) for what changed."
