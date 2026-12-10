@@ -46,6 +46,17 @@ jobs:
       - uses: ./.github/actions/nix-dev-shell
       - run: nix develop -c make images
 
+  # Packaged servers: start each image as the cluster runs it and check that
+  # it answers MCP.
+  smoke:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/nix-dev-shell
+      - run: nix develop -c make smoke
+
   # internal/cache against real Redis-protocol servers: the one the homelab
   # runs today and its likely replacement. The cache uses standard commands
   # only, and this checks the per-service ACL isolation the docs describe.
@@ -91,6 +102,7 @@ jobs:
       - lint
       - test
       - images
+      - smoke
       - cache-servers
     runs-on: ubuntu-latest
     steps:

@@ -21,6 +21,13 @@
       matchStrings: ["defaultBaseImage:\\s*(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
       datasourceTemplate: "docker",
     },
+    {
+      description: "The BuildKit image that builds packaged servers",
+      customType: "regex",
+      managerFilePatterns: ["/^scripts/image\\.sh$/"],
+      matchStrings: ["image=(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      datasourceTemplate: "docker",
+    },
   ],
   packageRules: [
     {

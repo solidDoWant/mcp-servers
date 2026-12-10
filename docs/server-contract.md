@@ -55,8 +55,18 @@ The ACL isolates data, not resources: one server can fill the store's memory and
 - **A tool-list golden file** (`testdata/tools.golden.json`) holds every tool's name, description and schemas. Any change to what clients see shows up as a diff in review. Rewrite it with `make golden`.
 - **Live tests** (build tag `live`, test names containing `Live`) call the real upstream service. CI runs them every night, because most of these servers wrap undocumented APIs that can change without notice.
 
+## Packaged servers
+
+Some servers we want are published by others as stdio programs only, with no image. When one is worth running as it is rather than rewriting, it goes in `packaged/<name>/` instead of `servers/`. The rules above about Go, tools and tests are the upstream's business there; these apply instead:
+
+- **Worth packaging.** The upstream is maintained, has a license that allows it, and does what we need without changes. Read its code before packaging it: what it sends where, what it writes to disk, what it logs.
+- **The same image contract.** `ghcr.io/soliddowant/mcp-<name>`, Streamable HTTP at `/mcp` on port 8080, `GET /healthz`, a non-root user, a read-only root filesystem and no capabilities. supergateway serves the stdio server over HTTP. Secrets come from files, never arguments.
+- **A Dockerfile, pinned.** Base images by digest, from the registries in `CLAUDE.md`. `package.json` names the exact upstream versions and the lock file pins the rest, so Renovate proposes each upgrade as a PR.
+- **A smoke test.** `packaged/<name>/smoke-test.sh <image>` starts the image as the cluster runs it, with dummy credentials, and checks over MCP that it lists the tools it should. `make smoke` and CI run it.
+- **A README** that says where the upstream lives, its license, which version is packaged, what it can reach, and how it differs from the servers here (for example per-session state).
+
 ## Releases
 
 - Each server has its own version and its own `CHANGELOG.md`.
-- Push the tag `<name>/v<semver>` (for example `printables/v0.1.0`) to publish the image. The release workflow tests the code, pushes the image and creates a GitHub release.
+- Push the tag `<name>/v<semver>` (for example `printables/v0.1.0`) to publish the image. A packaged server's version is its own, not the upstream's: its CHANGELOG says which upstream version each release packages. The release workflow tests the code, pushes the image and creates a GitHub release.
 - The homelab deploys servers from the toolgate catalog in `solidDoWant/infra-mk3` (`cluster/gitops/ai/toolgate/catalog/`), with the image pinned by digest. Renovate there opens a PR when a new version is published.

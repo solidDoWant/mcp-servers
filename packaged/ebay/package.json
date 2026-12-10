@@ -1,0 +1,10 @@
+{
+  "name": "mcp-ebay",
+  "private": true,
+  "description": "eBay's MCP server, served over Streamable HTTP by supergateway",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@ebay/npm-public-api-mcp": "1.2.0",
+    "supergateway": "4.4.0"
+  }
+}

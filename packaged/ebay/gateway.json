@@ -1,0 +1,22 @@
+{
+  "port": 8080,
+  "logLevel": "none",
+  "healthEndpoint": "/healthz",
+  "mcpServers": {
+    "ebay": {
+      "command": "/nodejs/bin/node",
+      "args": [
+        "/app/node_modules/@ebay/npm-public-api-mcp/dist/index.js"
+      ],
+      "cwd": "${EBAY_SETTINGS_DIR}",
+      "env": {
+        "EBAY_API_ENV": "production",
+        "EBAY_TOKEN_TYPE": "application"
+      },
+      "path": "/",
+      "outputTransport": "streamableHttp",
+      "stateful": true,
+      "sessionTimeout": 1800000
+    }
+  }
+}
