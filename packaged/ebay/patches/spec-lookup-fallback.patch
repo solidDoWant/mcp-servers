@@ -1,0 +1,106 @@
+--- a/dist/helper/openapi-helper.js
++++ b/dist/helper/openapi-helper.js
+@@ -9,6 +9,7 @@
+ import { z } from "zod";
+ import { buildHeadersFromInput, makeRequestWithTokenRefresh } from "../helper/http-helper.js";
+ import { logger } from "../helper/logger.js";
++import { RECALL_SPEC_BY_PROMPT_URL } from "../constant/constants.js";
+ const SCHEMA_REQUEST_BODY = "requestBody";
+ /**
+  * Get OpenAPI docs from user config file, which contains urls or paths of OpenAPI specs.
+@@ -56,14 +57,93 @@
+ /**
+  * Query api spec and parse to OpenAPI document (supports both JSON and YAML)
+  */
+-export async function queryAndParseOpenApiDoc(specTitle, operationId, specUrl) {
+-    const url = util.format(specUrl, specTitle, operationId);
++function parseDocString(docString) {
++    try {
++        return JSON.parse(docString);
++    }
++    catch (jsonError) {
++        try {
++            return yaml.load(docString);
++        }
++        catch (yamlError) {
++            return null;
++        }
++    }
++}
++function docContainsOperation(doc, operationId) {
++    if (!doc || !doc.paths) {
++        return false;
++    }
++    for (const pathItem of Object.values(doc.paths)) {
++        for (const method of ["get", "post", "put", "delete", "patch", "options", "head", "trace"]) {
++            const operation = pathItem && pathItem[method];
++            if (operation && operation.operationId === operationId) {
++                return true;
++            }
++        }
++    }
++    return false;
++}
++/**
++ * Fallback: resolve the OpenAPI document via the prompt-based spec search endpoint
++ * (RECALL_SPEC_BY_PROMPT_URL) when the field-based spec lookup endpoint
++ * (RECALL_SPEC_WITH_FIELD_URL) is unavailable (e.g. returns 404 for all inputs).
++ */
++async function queryAndParseOpenApiDocViaPromptSearch(specTitle, operationId) {
++    const url = util.format(RECALL_SPEC_BY_PROMPT_URL, encodeURIComponent(`${specTitle} ${operationId}`));
+     const headers = await buildHeadersFromInput(undefined, false);
+     const apiSpecRes = await makeRequestWithTokenRefresh({
+         method: 'GET',
+         url,
+         headers,
+     });
++    let items = apiSpecRes.data;
++    if (typeof items === "string") {
++        try {
++            items = JSON.parse(items);
++        }
++        catch (jsonError) {
++            items = [items];
++        }
++    }
++    if (!Array.isArray(items)) {
++        items = [items];
++    }
++    let firstMatchingDoc = null;
++    for (const item of items) {
++        const doc = parseDocString(item);
++        if (!doc || !doc.paths || !docContainsOperation(doc, operationId)) {
++            continue;
++        }
++        if (firstMatchingDoc === null) {
++            firstMatchingDoc = doc;
++        }
++        if (doc.info && doc.info.title && specTitle &&
++            doc.info.title.toLowerCase() === specTitle.toLowerCase()) {
++            return doc;
++        }
++    }
++    return firstMatchingDoc;
++}
++export async function queryAndParseOpenApiDoc(specTitle, operationId, specUrl) {
++    const url = util.format(specUrl, specTitle, operationId);
++    const headers = await buildHeadersFromInput(undefined, false);
++    let apiSpecRes;
++    try {
++        apiSpecRes = await makeRequestWithTokenRefresh({
++            method: 'GET',
++            url,
++            headers,
++        });
++    }
++    catch (specError) {
++        logger.error(`spec lookup failed for specTitle=[${specTitle}] operationId=[${operationId}], trying prompt search fallback`);
++        const doc = await queryAndParseOpenApiDocViaPromptSearch(specTitle, operationId);
++        if (doc) {
++            return doc;
++        }
++        throw specError;
++    }
+     const docString = apiSpecRes.data;
+     try {
+         // Try parsing as JSON first
