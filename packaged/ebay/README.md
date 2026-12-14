@@ -30,6 +30,12 @@ With app keys alone (an application token), the Browse API searches active listi
 - **Logs.** supergateway's only levels either log every message in full or log nothing, so the image logs nothing. Errors still reach the caller as tool errors.
 - **Memory.** About 140 MiB for the gateway and one session's server, plus about 100 MiB for each further concurrent session.
 
+## Patches
+
+`patches/` holds fixes to eBay's server that eBay hasn't released yet. The Dockerfile applies them to the published package, and the build fails if one no longer applies, so an upgrade of `@ebay/npm-public-api-mcp` makes us look at each of them again.
+
+- `spec-lookup-fallback.patch`: before each REST call, `call_ebay_api` fetches the API's OpenAPI document from eBay's lookup service (`/developer/mcp/v1/search/{specTitle}?operationId=…`). That service has answered 404 for every API since November 2026, which made `call_ebay_api` fail for all of them. The patch falls back to eBay's documentation search (the service `query_ebay_api` uses, which still works) and takes the document that contains the requested operation, preferring the one whose title matches. It is the change proposed upstream in [eBay/npm-public-api-mcp#36](https://github.com/eBay/npm-public-api-mcp/pull/36) (issue [#35](https://github.com/eBay/npm-public-api-mcp/issues/35)), applied to the compiled `dist/` file. Drop it when eBay releases a version with that fix.
+
 ## Testing
 
 `make smoke SERVER=ebay` builds the image and runs `smoke-test.sh`, which starts it as the cluster runs it, with dummy keys, and checks that it lists the four tools. With real keys, call it like any other server:

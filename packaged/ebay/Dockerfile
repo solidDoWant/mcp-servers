@@ -1,6 +1,8 @@
 # eBay's own MCP server, which speaks only stdio, behind supergateway, which
 # serves it as Streamable HTTP at /mcp on port 8080 (gateway.json).
 # package.json names the exact versions; package-lock.json pins the rest.
+# patches/ holds fixes to eBay's server that eBay hasn't released yet
+# (README.md, "Patches").
 
 # The build stage only unpacks JavaScript, so it runs on the build machine
 # and asks npm for the target platform's optional packages: no emulation.
@@ -14,6 +16,17 @@ RUN case "$TARGETARCH" in \
 		*) echo "unsupported platform: $TARGETARCH" >&2; exit 1 ;; \
 	esac \
 	&& npm ci --omit=dev --ignore-scripts --no-audit --no-fund --os=linux --cpu="$cpu"
+
+# Apply the patches to eBay's published code. A patch that no longer applies,
+# or that the upstream already contains, fails the build: check whether the
+# new upstream version still needs it, and drop it if not.
+COPY patches ./patches
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends patch \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& for p in patches/*.patch; do \
+		patch -d node_modules/@ebay/npm-public-api-mcp -p1 --forward --batch <"$p" || exit 1; \
+	done
 
 FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
 WORKDIR /app

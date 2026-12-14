@@ -62,6 +62,7 @@ Some servers we want are published by others as stdio programs only, with no ima
 - **Worth packaging.** The upstream is maintained, has a license that allows it, and does what we need without changes. Read its code before packaging it: what it sends where, what it writes to disk, what it logs.
 - **The same image contract.** `ghcr.io/soliddowant/mcp-<name>`, Streamable HTTP at `/mcp` on port 8080, `GET /healthz`, a non-root user, a read-only root filesystem and no capabilities. supergateway serves the stdio server over HTTP. Secrets come from files, never arguments.
 - **A Dockerfile, pinned.** Base images by digest, from the registries in `CLAUDE.md`. `package.json` names the exact upstream versions and the lock file pins the rest, so Renovate proposes each upgrade as a PR.
+- **Patches only to fix bugs.** When the upstream has a bug that breaks what we use and hasn't released the fix, a patch may go in `packaged/<name>/patches/`, applied by the Dockerfile. The build must fail if a patch no longer applies. The README lists each patch with the reason and when to drop it; prefer the fix proposed upstream over one of our own.
 - **A smoke test.** `packaged/<name>/smoke-test.sh <image>` starts the image as the cluster runs it, with dummy credentials, and checks over MCP that it lists the tools it should. `make smoke` and CI run it.
 - **A README** that says where the upstream lives, its license, which version is packaged, what it can reach, and how it differs from the servers here (for example per-session state).
 
