@@ -1,0 +1,26 @@
+{
+  "port": 8080,
+  "logLevel": "none",
+  "healthEndpoint": "/healthz",
+  "mcpServers": {
+    "discord": {
+      "command": "/nodejs/bin/node",
+      "args": [
+        "/app/node_modules/@pasympa/discord-mcp/dist/index.js"
+      ],
+      "cwd": "${DISCORD_SETTINGS_DIR}",
+      "env": {
+        "NODE_ENV": "production",
+        "DISCORD_MCP_READ_ONLY": "true",
+        "DISCORD_MCP_TOOLSETS": "discovery,messages,forums",
+        "DISCORD_MCP_CONFIRM": "false",
+        "DISCORD_GUILD_MEMBERS": "false",
+        "DOTENV_CONFIG_QUIET": "true"
+      },
+      "path": "/",
+      "outputTransport": "streamableHttp",
+      "stateful": true,
+      "sessionTimeout": 1800000
+    }
+  }
+}

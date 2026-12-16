@@ -13,6 +13,7 @@ Packaged upstream servers:
 
 | Server | What it does | Image |
 |---|---|---|
+| [discord](packaged/discord/README.md) | PaSympa's Discord MCP server, read-only: read channels, threads and forum posts, and search a Discord server | `ghcr.io/soliddowant/mcp-discord` |
 | [ebay](packaged/ebay/README.md) | eBay's own MCP server: find and call eBay's public REST and GraphQL APIs, read-only | `ghcr.io/soliddowant/mcp-ebay` |
 
 ## Running a server
