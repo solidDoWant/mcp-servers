@@ -6,7 +6,7 @@
 
 # The build stage only unpacks JavaScript, so it runs on the build machine
 # and asks npm for the target platform's optional packages: no emulation.
-FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:24.24.0-trixie-slim@sha256:696012ce8fdf5dfaf5e4e65cfbfc0acb868dc62011226adcfb22e7f1b5e89cf7 AS build
 ARG TARGETARCH
 WORKDIR /app
 COPY package.json package-lock.json ./
