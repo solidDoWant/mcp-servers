@@ -15,6 +15,15 @@
   postUpdateOptions: ["gomodTidy"],
   customManagers: [
     {
+      description: "Libraries that packaged servers add by commit",
+      customType: "regex",
+      managerFilePatterns: ["/^packaged/.+/Dockerfile$/"],
+      matchStrings: ["ADD https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+?)\\.git#(?<currentDigest>[a-f0-9]{40})"],
+      currentValueTemplate: "main",
+      packageNameTemplate: "https://github.com/{{{depName}}}",
+      datasourceTemplate: "git-refs",
+    },
+    {
       description: "ko's base image",
       customType: "regex",
       managerFilePatterns: ["/^\\.ko\\.yaml$/"],
@@ -30,6 +39,11 @@
     },
   ],
   packageRules: [
+    {
+      description: "The playwright package and the browser it installs move together",
+      matchPackageNames: ["playwright"],
+      groupName: "playwright",
+    },
     {
       description: "No digest pins for flake inputs: flake.lock already pins nixpkgs, and pinning the flake.nix ref fails the whole pin branch",
       matchManagers: ["nix"],

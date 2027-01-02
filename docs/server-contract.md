@@ -66,6 +66,8 @@ Some servers we want are published by others as stdio programs only, with no ima
 - **A smoke test.** `packaged/<name>/smoke-test.sh <image>` starts the image as the cluster runs it, with dummy credentials, and checks over MCP that it lists the tools it should. `make smoke` and CI run it.
 - **A README** that says where the upstream lives, its license, which version is packaged, what it can reach, and how it differs from the servers here (for example per-session state).
 
+A library with no MCP server, in a language other than Go, may go here too when porting it isn't worth it. We then write the thin server, so the tool rules above apply to it (bounded output, tool errors, input checks, read-only hints), and its unit tests run in its smoke test.
+
 ## Releases
 
 - Each server has its own version and its own `CHANGELOG.md`.
