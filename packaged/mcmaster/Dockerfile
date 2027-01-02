@@ -6,8 +6,10 @@ FROM mirror.gcr.io/library/python:3.12-slim-trixie@sha256:df5f432ededef71dda6884
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY requirements.txt ./
-# The browser is only used to obtain McMaster's session cookies.
+# Playwright's bundled Node needs libatomic1. The browser is only used to obtain McMaster's session cookies.
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt \
+	&& apt-get update \
+	&& apt-get install -y --no-install-recommends libatomic1 \
 	&& playwright install --with-deps --only-shell chromium \
 	&& rm -rf /var/lib/apt/lists/*
 ADD https://github.com/frk2/mcmaster-cli.git#ca077fdbf18e875ed433a2371cef903e22c5479f /upstream
