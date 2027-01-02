@@ -94,6 +94,20 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(out["filters"]["Lg."]["total"], 100)
 
 
+class FilterTests(unittest.TestCase):
+    def test_a_size_does_not_match_a_decimal_size(self):
+        self.assertTrue(server.library._value_matches("M3 × 0.5 mm", "M3"))
+        self.assertFalse(server.library._value_matches("M3.5 × 0.6 mm", "M3"))
+        self.assertFalse(server.library._value_matches("2.5 mm", "5 mm"))
+
+    def test_a_filter_with_a_unit_matches_a_column_that_carries_it(self):
+        row = Listing(specs={"Lg., mm": "10"})
+        self.assertTrue(server.library._matches(row, {"Lg.": "10 mm"}))
+        self.assertTrue(server.library._matches(row, {"Lg.": "10"}))
+        self.assertFalse(server.library._matches(row, {"Lg.": "12 mm"}))
+        self.assertFalse(server.library._matches(row, {"Material": "steel"}))
+
+
 class BrowserTests(unittest.TestCase):
     def test_chromium_starts_as_the_cluster_runs_it(self):
         with sync_playwright() as p:
