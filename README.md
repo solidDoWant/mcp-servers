@@ -1,6 +1,6 @@
 # mcp-servers
 
-Small [MCP](https://modelcontextprotocol.io) servers, written in Go and run behind the [toolgate](https://github.com/solidDoWant/toolgate) gateway. Each server is a folder under `servers/`, with its own version and its own image. A few servers that others publish only for stdio are packaged here as images too, under `packaged/`.
+Small [MCP](https://modelcontextprotocol.io) servers, written in Go and run behind the [toolgate](https://github.com/solidDoWant/toolgate) gateway. Each server is a folder under `servers/`, with its own version and its own image. `packaged/` holds images built around other people's code: stdio servers served over HTTP, and libraries behind a thin server.
 
 | Server | What it does | Image |
 |---|---|---|
@@ -15,6 +15,7 @@ Packaged upstream servers:
 |---|---|---|
 | [discord](packaged/discord/README.md) | PaSympa's Discord MCP server, read-only: read channels, threads and forum posts, and search a Discord server | `ghcr.io/soliddowant/mcp-discord` |
 | [ebay](packaged/ebay/README.md) | eBay's own MCP server: find and call eBay's public REST and GraphQL APIs, read-only | `ghcr.io/soliddowant/mcp-ebay` |
+| [mcmaster](packaged/mcmaster/README.md) | Search McMaster-Carr's catalog, with specs and prices | `ghcr.io/soliddowant/mcp-mcmaster` |
 
 ## Running a server
 
