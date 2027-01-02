@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -19,6 +20,7 @@ from urllib.parse import quote
 
 import anyio
 from mcmaster import McMaster
+from mcmaster import api as library
 from mcmaster.errors import AuthenticationError, McMasterError, NoResults, SessionError
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -40,6 +42,39 @@ SESSION_MAX_AGE = 6 * 3600
 COOLDOWN = 300
 
 T = TypeVar("T")
+
+
+def value_matches(value: str, wanted: str) -> bool:
+    """Whole-value match: "M3" matches "M3 × 0.5 mm" but not "M3.5 × 0.6 mm"."""
+    value = (value or "").lower()
+    wanted = (wanted or "").strip().lower()
+    if not wanted:
+        return False
+    return re.search(r"(?<![a-z0-9.])" + re.escape(wanted) + r"(?!\.?[a-z0-9])", value) is not None
+
+
+def listing_matches(listing: Any, filters: Dict[str, str]) -> bool:
+    """Match filters against a row, whether or not its units are in the column name.
+
+    A narrowed table renames "Lg." to "Lg., mm" and shows bare numbers, so a
+    filter for "10 mm" must match "10" there.
+    """
+    for column, wanted in filters.items():
+        for name, value in listing.specs.items():
+            if library._column_matches(name, column):
+                unit = name.partition(", ")[2]
+                if value_matches(value, wanted) or (unit and value_matches(f"{value} {unit}", wanted)):
+                    break
+                return False
+        else:
+            return False
+    return True
+
+
+# The library's own matching gets both cases wrong. It looks these up by name
+# at call time.
+library._value_matches = value_matches
+library._matches = listing_matches
 
 
 class PartLookup(McMasterError):
@@ -165,11 +200,14 @@ def build_server(catalog: Catalog) -> MCPServer:
         product groups to pass back as `family` or to search by name. Results
         cover one family at a time.
 
+        Put sizes, materials and threads in `filters`, not in `query`: a size
+        written in the query may be ignored.
+
         This server can't look up one part: no stock, delivery estimate, CAD
         files or full data sheet. Give the user the product URL for those.
 
         Args:
-            query: What to look for, such as "socket head cap screw M3".
+            query: The kind of part, such as "socket head cap screw".
             family: Part of a family's title, to pick which family to list.
             filters: Spec column to value, such as {"Thread Size": "M3"}. Use
                 get_filters for the exact columns and values.
