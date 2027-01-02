@@ -6,7 +6,7 @@
 set -euo pipefail
 
 image="${1:?usage: smoke-test.sh <image>}"
-expected=(get_filters search)
+expected=(get_filters get_part search)
 hardened=(--read-only --tmpfs /tmp --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges)
 
 docker run --rm "${hardened[@]}" --network none "$image" python /app/test_server.py
